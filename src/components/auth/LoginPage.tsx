@@ -12,6 +12,8 @@ import {
   Mail,
   CheckCircle2,
   Sparkles,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 import { UserRole } from '../../types/logistics';
 
@@ -19,6 +21,7 @@ export const LoginPage: React.FC = () => {
   const { login, authError, isAuthLoading } = useApp();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [selectedRole, setSelectedRole] = useState<UserRole>('customer');
 
   const dashboards = [
@@ -160,13 +163,25 @@ export const LoginPage: React.FC = () => {
           <div>
             <div className="relative">
               <input
-                type="password"
+                type={showPassword ? 'text' : 'password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Password"
-                className="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-900 text-xs focus:border-sky-500 focus:outline-none"
+                className="w-full pl-8 pr-9 py-2 rounded-xl border border-slate-200 bg-white text-slate-900 text-xs focus:border-sky-500 focus:outline-none"
               />
               <Lock className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
+              <button
+                type="button"
+                onClick={() => setShowPassword((visible) => !visible)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                className="absolute right-2 top-1.5 p-1 text-slate-400 hover:text-sky-600"
+              >
+                {showPassword ? (
+                  <EyeOff className="w-4 h-4" />
+                ) : (
+                  <Eye className="w-4 h-4" />
+                )}
+              </button>
             </div>
           </div>
 

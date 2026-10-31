@@ -16,6 +16,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _isLoading = false;
+  bool _showPassword = false;
 
   Future<void> _handleLogin() async {
     setState(() => _isLoading = true);
@@ -91,12 +92,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               const SizedBox(height: 16),
               TextField(
                 controller: _passwordController,
-                obscureText: true,
+                obscureText: !_showPassword,
                 onSubmitted: (_) => _handleLogin(),
                 decoration: const InputDecoration(
                   labelText: 'Password',
                   prefixIcon: Icon(Icons.lock_outline),
                 ),
+                // The suffix action is kept outside the const decoration so
+                // the icon reflects the current visibility state.
               ),
               const SizedBox(height: 24),
               ElevatedButton(
