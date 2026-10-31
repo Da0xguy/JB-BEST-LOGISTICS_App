@@ -52,9 +52,14 @@ class ApiClient {
       );
     } on DioException catch (error) {
       final response = error.response;
-      final message = response?.data is Map<String, dynamic>
-          ? (response!.data['error']?.toString() ?? 'Request failed')
-          : 'Unable to reach the logistics service';
+      final responseData = response?.data;
+      final message = responseData is Map<String, dynamic>
+          ? (responseData['error']?.toString() ?? 'Request failed')
+          : response?.statusCode == 404
+              ? 'The deployed logistics API route was not found (404).'
+              : response == null
+                  ? 'Unable to reach the logistics service.'
+                  : 'The logistics service returned HTTP ${response.statusCode}.';
       throw ApiException(message, response?.statusCode);
     }
   }

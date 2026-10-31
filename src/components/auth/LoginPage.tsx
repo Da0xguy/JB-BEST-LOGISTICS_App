@@ -77,7 +77,12 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="w-full min-h-full bg-white text-slate-800 p-5 flex flex-col justify-between overflow-y-auto no-scrollbar">
+    <div
+      className="relative w-full min-h-full bg-cover bg-center text-slate-800 p-5 flex flex-col justify-between overflow-y-auto no-scrollbar"
+      style={{ backgroundImage: "url('/assets/login-warehouse.jpg')" }}
+    >
+      <div className="absolute inset-0 bg-white/45" aria-hidden="true" />
+      <div className="relative z-10 flex min-h-full flex-col justify-between">
       {/* Brand Header */}
       <div className="pt-2 text-center">
         <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-tr from-sky-500 to-blue-600 text-white shadow-lg shadow-sky-500/30 mb-3">
@@ -145,6 +150,11 @@ export const LoginPage: React.FC = () => {
           <span>Manual Account Sign In</span>
           <span className="text-[10px] text-slate-400 font-normal">All Roles Supported</span>
         </div>
+        {authError && (
+          <p className="mb-2.5 rounded-lg border border-red-200 bg-red-50 px-2.5 py-2 text-[11px] font-semibold text-red-600" role="alert">
+            {authError}
+          </p>
+        )}
 
         <form onSubmit={handleCustomSignIn} className="space-y-2.5 text-xs">
           <div>
@@ -197,11 +207,6 @@ export const LoginPage: React.FC = () => {
               <option value="admin">Store Admin</option>
             </select>
 
-            {authError && (
-              <p className="text-[11px] font-semibold text-red-600" role="alert">
-                {authError}
-              </p>
-            )}
             <button
               type="submit"
               disabled={isAuthLoading}
@@ -214,10 +219,11 @@ export const LoginPage: React.FC = () => {
         </form>
       </div>
 
-      {/* Footer Info */}
-      <div className="text-center text-[10px] text-slate-400 pt-2 border-t border-slate-100">
-        <div>2450 Piedmont Rd NE, Atlanta, GA 30324</div>
-        <div className="text-sky-600 font-semibold mt-0.5">Daily 5:30 PM Carrier Linehaul Cutoff</div>
+        {/* Footer Info */}
+        <div className="text-center text-[10px] text-slate-400 pt-2 border-t border-slate-100">
+          <div>2450 Piedmont Rd NE, Atlanta, GA 30324</div>
+          <div className="text-sky-600 font-semibold mt-0.5">Daily 5:30 PM Carrier Linehaul Cutoff</div>
+        </div>
       </div>
     </div>
   );
