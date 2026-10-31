@@ -43,6 +43,23 @@ export const api = {
     });
     return result.user;
   },
+
+  register(email: string, name: string, password: string) {
+    return request<{ message: string }>('/api/auth/register', {
+      method: 'POST',
+      body: JSON.stringify({ email: email.trim(), name: name.trim(), password }),
+    });
+  },
+
+  verifyRegistration(email: string, code: string) {
+    return request<LoginResponse>('/api/auth/register/verify', {
+      method: 'POST',
+      body: JSON.stringify({ email: email.trim(), code: code.trim() }),
+    }).then((result) => {
+      window.localStorage.setItem(tokenKey, result.token);
+      return result;
+    });
+  },
 };
 
 async function request<T>(

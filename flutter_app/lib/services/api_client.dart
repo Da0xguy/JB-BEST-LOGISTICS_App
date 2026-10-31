@@ -32,6 +32,33 @@ class ApiClient {
 
   Future<void> clearToken() => _storage.delete(key: _tokenKey);
 
+  Future<Map<String, dynamic>> register({
+    required String email,
+    required String name,
+    required String password,
+  }) async {
+    final response = await request(
+      'POST',
+      '/auth/register',
+      data: {'email': email.trim(), 'name': name.trim(), 'password': password},
+    );
+    return Map<String, dynamic>.from(response.data as Map);
+  }
+
+  Future<Map<String, dynamic>> verifyRegistration({
+    required String email,
+    required String code,
+  }) async {
+    final response = await request(
+      'POST',
+      '/auth/register/verify',
+      data: {'email': email.trim(), 'code': code.trim()},
+    );
+    final body = Map<String, dynamic>.from(response.data as Map);
+    await setToken(body['token'] as String);
+    return body;
+  }
+
   Future<Response<dynamic>> request(
     String method,
     String path, {

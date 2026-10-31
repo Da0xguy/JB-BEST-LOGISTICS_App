@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/user.dart';
 import '../services/auth_service.dart';
 import '../features/auth/login_screen.dart';
+import '../features/auth/create_account_screen.dart';
 import '../features/customer/customer_scaffold.dart';
 import '../features/rider/rider_dashboard_screen.dart';
 import '../features/staff/staff_console_screen.dart';
@@ -40,6 +41,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/login',
         builder: (context, state) => const LoginScreen(),
+      ),
+      GoRoute(
+        path: '/create-account',
+        builder: (context, state) => const CreateAccountScreen(),
       ),
       GoRoute(
         path: '/customer/:tab',

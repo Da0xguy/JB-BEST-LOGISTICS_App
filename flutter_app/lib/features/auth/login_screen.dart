@@ -164,6 +164,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           )
                         : const Text('Sign in'),
                   ),
+                  TextButton(
+                    onPressed: () => context.go('/create-account'),
+                    child: const Text('Create a new customer account'),
+                  ),
                   const Spacer(),
                 ],
               ),

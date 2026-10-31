@@ -31,6 +31,7 @@ import { AdminDashboard } from '../admin/AdminDashboard';
 import { BookShipmentModal } from '../customer/BookShipmentModal';
 import { QrScannerModal } from '../modals/QrScannerModal';
 import { FlutterCodeDrawer } from '../modals/FlutterCodeDrawer';
+import { LoginPage } from '../auth/LoginPage';
 
 export const MobileShell: React.FC = () => {
   const {
@@ -45,10 +46,17 @@ export const MobileShell: React.FC = () => {
     setActiveTab,
     setIsQrScannerOpen,
     setIsFlutterCodeDrawerOpen,
+    isAuthenticated,
+    isAuthLoading,
   } = useApp();
 
   const [isBookingOpen, setIsBookingOpen] = useState(false);
   const isDark = theme === 'navy';
+
+  if (isAuthLoading) {
+    return <div className="min-h-screen bg-white flex items-center justify-center text-sky-700">Loading account...</div>;
+  }
+  if (!isAuthenticated) return <LoginPage />;
 
   // Dynamic dimensions based on selected device frame
   const getFrameStyles = () => {

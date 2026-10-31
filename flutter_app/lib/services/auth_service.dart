@@ -31,10 +31,15 @@ class AuthNotifier extends StateNotifier<AuthState> {
       );
       final body = response.data as Map<String, dynamic>;
       await _client.setToken(body['token'] as String);
-      state = AuthState(user: User.fromJson(body['user'] as Map<String, dynamic>));
+      state =
+          AuthState(user: User.fromJson(body['user'] as Map<String, dynamic>));
     } finally {
       if (state.isLoading) state = state.copyWith(isLoading: false);
     }
+  }
+
+  void setAuthenticatedUser(User user) {
+    state = AuthState(user: user);
   }
 
   Future<void> logout() async {

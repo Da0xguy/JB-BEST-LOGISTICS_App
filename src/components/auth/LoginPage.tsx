@@ -16,11 +16,16 @@ import {
   EyeOff,
 } from 'lucide-react';
 import { UserRole } from '../../types/logistics';
+import { api } from '../../services/api';
 
 export const LoginPage: React.FC = () => {
   const { login, authError, isAuthLoading } = useApp();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [name, setName] = useState('');
+  const [verificationCode, setVerificationCode] = useState('');
+  const [mode, setMode] = useState<'login' | 'register' | 'verify'>('login');
+  const [formMessage, setFormMessage] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [selectedRole, setSelectedRole] = useState<UserRole>('customer');
 
@@ -73,7 +78,31 @@ export const LoginPage: React.FC = () => {
 
   const handleCustomSignIn = (e: React.FormEvent) => {
     e.preventDefault();
+    setFormMessage(null);
     void login(email, password).catch(() => undefined);
+  };
+
+  const handleRegister = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setFormMessage(null);
+    try {
+      const result = await api.register(email, name, password);
+      setFormMessage(result.message);
+      setMode('verify');
+    } catch (error) {
+      setFormMessage(error instanceof Error ? error.message : 'Unable to create account');
+    }
+  };
+
+  const handleVerify = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setFormMessage(null);
+    try {
+      await api.verifyRegistration(email, verificationCode);
+      window.location.reload();
+    } catch (error) {
+      setFormMessage(error instanceof Error ? error.message : 'Unable to verify account');
+    }
   };
 
   return (
@@ -156,7 +185,25 @@ export const LoginPage: React.FC = () => {
           </p>
         )}
 
-        <form onSubmit={handleCustomSignIn} className="space-y-2.5 text-xs">
+        <form
+          onSubmit={
+            mode === 'login'
+              ? handleCustomSignIn
+              : mode === 'register'
+                ? handleRegister
+                : handleVerify
+          }
+          className="space-y-2.5 text-xs"
+        >
+          {mode === 'register' && (
+            <input
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Full name"
+              className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-900 text-xs focus:border-sky-500 focus:outline-none"
+            />
+          )}
           <div>
             <div className="relative">
               <input
@@ -170,7 +217,7 @@ export const LoginPage: React.FC = () => {
             </div>
           </div>
 
-          <div>
+          {mode !== 'verify' && <div>
             <div className="relative">
               <input
                 type={showPassword ? 'text' : 'password'}
@@ -193,10 +240,26 @@ export const LoginPage: React.FC = () => {
                 )}
               </button>
             </div>
-          </div>
+          </div>}
+          {mode === 'verify' && (
+            <input
+              type="text"
+              inputMode="numeric"
+              value={verificationCode}
+              onChange={(e) => setVerificationCode(e.target.value)}
+              placeholder="6-digit verification code"
+              maxLength={6}
+              className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-900 text-xs focus:border-sky-500 focus:outline-none"
+            />
+          )}
+          {formMessage && (
+            <p className="rounded-lg border border-sky-200 bg-sky-50 px-2.5 py-2 text-[11px] font-semibold text-sky-700">
+              {formMessage}
+            </p>
+          )}
 
           <div className="flex items-center justify-between pt-1">
-            <select
+            {mode === 'login' && <select
               value={selectedRole}
               onChange={(e) => setSelectedRole(e.target.value as UserRole)}
               className="py-1 px-2 rounded-lg border border-slate-200 bg-white text-[11px] font-semibold text-slate-700"
@@ -205,18 +268,28 @@ export const LoginPage: React.FC = () => {
               <option value="staff">Staff Terminal</option>
               <option value="rider">Rider Console</option>
               <option value="admin">Store Admin</option>
-            </select>
+            </select>}
 
             <button
               type="submit"
               disabled={isAuthLoading}
               className="py-1.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-500 disabled:opacity-60 text-white font-bold text-xs shadow-sm shadow-sky-600/30 transition flex items-center gap-1"
             >
-              <span>Sign In</span>
+              <span>{mode === 'login' ? 'Sign In' : mode === 'register' ? 'Create Account' : 'Verify Account'}</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
         </form>
+        <button
+          type="button"
+          onClick={() => {
+            setMode(mode === 'login' ? 'register' : 'login');
+            setFormMessage(null);
+          }}
+          className="mt-2 text-[11px] font-bold text-sky-600 hover:text-sky-700"
+        >
+          {mode === 'login' ? 'Create a new customer account' : 'Back to sign in'}
+        </button>
       </div>
 
         {/* Footer Info */}
