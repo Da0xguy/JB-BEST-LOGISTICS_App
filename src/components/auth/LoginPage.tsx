@@ -16,9 +16,9 @@ import {
 import { UserRole } from '../../types/logistics';
 
 export const LoginPage: React.FC = () => {
-  const { loginAs } = useApp();
-  const [email, setEmail] = useState('ayobamioketona@gmail.com');
-  const [password, setPassword] = useState('••••••••');
+  const { login, authError, isAuthLoading } = useApp();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [selectedRole, setSelectedRole] = useState<UserRole>('customer');
 
   const dashboards = [
@@ -70,7 +70,7 @@ export const LoginPage: React.FC = () => {
 
   const handleCustomSignIn = (e: React.FormEvent) => {
     e.preventDefault();
-    loginAs(selectedRole);
+    void login(email, password).catch(() => undefined);
   };
 
   return (
@@ -104,7 +104,7 @@ export const LoginPage: React.FC = () => {
           return (
             <div
               key={dash.role}
-              onClick={() => loginAs(dash.role)}
+              onClick={() => setSelectedRole(dash.role)}
               className={`p-3.5 rounded-2xl border transition-all cursor-pointer hover:shadow-md bg-white hover:border-sky-400 active:scale-[0.99] ${
                 dash.borderColor
               }`}
@@ -182,9 +182,15 @@ export const LoginPage: React.FC = () => {
               <option value="admin">Store Admin</option>
             </select>
 
+            {authError && (
+              <p className="text-[11px] font-semibold text-red-600" role="alert">
+                {authError}
+              </p>
+            )}
             <button
               type="submit"
-              className="py-1.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs shadow-sm shadow-sky-600/30 transition flex items-center gap-1"
+              disabled={isAuthLoading}
+              className="py-1.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-500 disabled:opacity-60 text-white font-bold text-xs shadow-sm shadow-sky-600/30 transition flex items-center gap-1"
             >
               <span>Sign In</span>
               <ArrowRight className="w-3.5 h-3.5" />

@@ -53,14 +53,14 @@ class _RiderDashboardScreenState extends State<RiderDashboardScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
+            const Row(
               children: [
                 Expanded(
                   child: Card(
                     child: Padding(
-                      padding: const EdgeInsets.all(12),
+                      padding: EdgeInsets.all(12),
                       child: Column(
-                        children: const [
+                        children: [
                           Text('JOBS', style: TextStyle(fontSize: 10, color: AppColors.textSecondary)),
                           Text('5', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
                         ],
@@ -68,13 +68,13 @@ class _RiderDashboardScreenState extends State<RiderDashboardScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
+                SizedBox(width: 8),
                 Expanded(
                   child: Card(
                     child: Padding(
-                      padding: const EdgeInsets.all(12),
+                      padding: EdgeInsets.all(12),
                       child: Column(
-                        children: const [
+                        children: [
                           Text('EARNINGS', style: TextStyle(fontSize: 10, color: AppColors.textSecondary)),
                           Text('₦18,400', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.successGreen)),
                         ],

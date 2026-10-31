@@ -1,15 +1,16 @@
 import 'package:flutter/material.dart';
 
 class AppColors {
-  // Brand Palette from JB & Best Logistics Design System
-  static const Color navyCommand = Color(0xFF0B1220);
-  static const Color navyCard = Color(0xFF131D31);
-  static const Color navyBorder = Color(0xFF1E293B);
+  static const Color navyCommand = Color(0xFF0B2A5B);
+  static const Color navyCard = Color(0xFFF4F7FC);
+  static const Color navyBorder = Color(0xFFD7E2F2);
 
   static const Color primarySkyBlue = Color(0xFF0284C7);
   static const Color primarySkyBlueLight = Color(0xFFE0F2FE);
-  static const Color primaryBlue = Color(0xFF1769FF);
-  static const Color primaryBlueLight = Color(0xFFEFF6FF);
+  static const Color primaryBlue = Color(0xFF0B4EA2);
+  static const Color primaryBlueLight = Color(0xFFE8F1FF);
+  static const Color brandRed = Color(0xFFD71920);
+  static const Color brandRedLight = Color(0xFFFFECEC);
 
   static const Color lightBackground = Color(0xFFFFFFFF);
   static const Color surfaceWhite = Color(0xFFFFFFFF);
@@ -23,8 +24,8 @@ class AppColors {
   static const Color warningOrange = Color(0xFFF59E0B);
   static const Color warningOrangeLight = Color(0xFFFEF3C7);
 
-  static const Color mailboxPurple = Color(0xFF8B5CF6);
-  static const Color mailboxPurpleLight = Color(0xFFEDE9FE);
+  static const Color mailboxPurple = Color(0xFF0B4EA2);
+  static const Color mailboxPurpleLight = Color(0xFFE8F1FF);
 
   static const Color errorRed = Color(0xFFDC2626);
   static const Color errorRedLight = Color(0xFFFEE2E2);

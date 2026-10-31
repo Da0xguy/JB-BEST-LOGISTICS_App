@@ -32,14 +32,25 @@ class User {
       email: json['email'] ?? '',
       displayName: json['displayName'] ?? json['name'] ?? '',
       phoneNumber: json['phoneNumber'] ?? json['phone'],
-      role: UserRole.values.firstWhere(
-        (e) => e.name == (json['role'] ?? 'customer'),
-        orElse: () => UserRole.customer,
-      ),
+      role: _parseRole(json['role']),
       mailboxNumber: json['mailboxNumber'],
       branchId: json['branchId'],
       avatarUrl: json['avatarUrl'] ?? json['photoURL'],
     );
+  }
+
+  static UserRole _parseRole(dynamic value) {
+    switch (value) {
+      case 'rider':
+        return UserRole.rider;
+      case 'warehouse':
+      case 'warehouse_staff':
+        return UserRole.staff;
+      case 'admin':
+        return UserRole.admin;
+      default:
+        return UserRole.customer;
+    }
   }
 
   Map<String, dynamic> toJson() {

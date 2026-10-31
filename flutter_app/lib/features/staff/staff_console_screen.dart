@@ -14,15 +14,20 @@ class StaffConsoleScreen extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: AppColors.navyCommand,
+              color: AppColors.primaryBlue,
               borderRadius: BorderRadius.circular(20),
             ),
-            child: Column(
+            child: const Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: const [
-                Text('5:30 PM LINEHAUL CUTOFFS', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+              children: [
+                Text('5:30 PM LINEHAUL CUTOFFS',
+                    style: TextStyle(
+                        color: Colors.white, fontWeight: FontWeight.bold)),
                 SizedBox(height: 8),
-                Text('• UPS Evening Linehaul (5:30 PM) - ON SCHEDULE\n• FedEx Express Air (5:45 PM) - ON SCHEDULE\n• USPS Shuttle (5:00 PM) - MANIFEST READY', style: TextStyle(color: AppColors.textMuted, height: 1.5, fontSize: 12)),
+                Text(
+                    'UPS Evening Linehaul (5:30 PM) - ON SCHEDULE\nFedEx Express Air (5:45 PM) - ON SCHEDULE\nUSPS Shuttle (5:00 PM) - MANIFEST READY',
+                    style: TextStyle(
+                        color: Colors.white70, height: 1.5, fontSize: 12)),
               ],
             ),
           ),
@@ -33,11 +38,15 @@ class StaffConsoleScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Package Intake', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                  const Text('Package Intake',
+                      style:
+                          TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                   const SizedBox(height: 12),
-                  const TextField(decoration: InputDecoration(labelText: 'Recipient Name')),
+                  const TextField(
+                      decoration: InputDecoration(labelText: 'Recipient Name')),
                   const SizedBox(height: 8),
-                  const TextField(decoration: InputDecoration(labelText: 'Weight (lbs)')),
+                  const TextField(
+                      decoration: InputDecoration(labelText: 'Weight (lbs)')),
                   const SizedBox(height: 16),
                   ElevatedButton(
                     onPressed: () {},

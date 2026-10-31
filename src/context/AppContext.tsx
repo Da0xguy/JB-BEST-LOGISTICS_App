@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
 import {
   UserRole,
   Shipment,
@@ -16,6 +16,7 @@ import {
   initialInvoices,
   initialNotifications,
 } from '../data/mockData';
+import { api, type ApiUser } from '../services/api';
 
 export type DeviceFrame = 'pixel' | 'iphone' | 'galaxy' | 'fullscreen';
 export type AppTheme = 'navy' | 'light';
@@ -36,8 +37,11 @@ interface AppContextType {
   // Authentication State
   isAuthenticated: boolean;
   setIsAuthenticated: (auth: boolean) => void;
+  login: (email: string, password: string) => Promise<void>;
   loginAs: (role: UserRole) => void;
   logout: () => void;
+  authError: string | null;
+  isAuthLoading: boolean;
 
   // Active Customer Navigation
   activeTab: string;
@@ -88,19 +92,58 @@ const AppContext = createContext<AppContextType | null>(null);
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [role, setRole] = useState<UserRole>('customer');
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [isAuthLoading, setIsAuthLoading] = useState<boolean>(true);
   const [deviceFrame, setDeviceFrame] = useState<DeviceFrame>('pixel');
   const [theme, setTheme] = useState<AppTheme>('light');
   const [currency, setCurrency] = useState<AppCurrency>('USD');
   const [isOffline, setIsOffline] = useState<boolean>(false);
 
+  const mapRole = (user: ApiUser): UserRole => {
+    if (user.role === 'rider') return 'rider';
+    if (user.role === 'admin') return 'admin';
+    if (user.role === 'warehouse' || user.role === 'warehouse_staff') return 'staff';
+    return 'customer';
+  };
+
+  const login = async (email: string, password: string) => {
+    setAuthError(null);
+    setIsAuthLoading(true);
+    try {
+      const result = await api.login(email, password);
+      setRole(mapRole(result.user));
+      setIsAuthenticated(true);
+    } catch (error) {
+      setAuthError(error instanceof Error ? error.message : 'Unable to sign in');
+      throw error;
+    } finally {
+      setIsAuthLoading(false);
+    }
+  };
+
   const loginAs = (targetRole: UserRole) => {
     setRole(targetRole);
-    setIsAuthenticated(true);
   };
 
   const logout = () => {
+    api.clearToken();
     setIsAuthenticated(false);
+    setAuthError(null);
   };
+
+  useEffect(() => {
+    if (!api.token) {
+      setIsAuthLoading(false);
+      return;
+    }
+    api.currentUser()
+      .then((user) => {
+        setRole(mapRole(user));
+        setIsAuthenticated(true);
+      })
+      .catch(() => api.clearToken())
+      .finally(() => setIsAuthLoading(false));
+  }, []);
 
   const [activeTab, setActiveTab] = useState<string>('home');
   const [shipments, setShipments] = useState<Shipment[]>(initialShipments);
@@ -360,8 +403,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setRole,
         isAuthenticated,
         setIsAuthenticated,
+        login,
         loginAs,
         logout,
+        authError,
+        isAuthLoading,
         deviceFrame,
         setDeviceFrame,
         theme,

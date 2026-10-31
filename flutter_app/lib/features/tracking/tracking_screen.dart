@@ -1,29 +1,57 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/theme/app_colors.dart';
+import '../../models/shipment.dart';
+import '../../services/logistics_api.dart';
 
-class TrackingScreen extends StatefulWidget {
+class TrackingScreen extends ConsumerStatefulWidget {
   final String? initialTrackingNumber;
   const TrackingScreen({super.key, this.initialTrackingNumber});
 
   @override
-  State<TrackingScreen> createState() => _TrackingScreenState();
+  ConsumerState<TrackingScreen> createState() => _TrackingScreenState();
 }
 
-class _TrackingScreenState extends State<TrackingScreen> {
-  late TextEditingController _controller;
+class _TrackingScreenState extends ConsumerState<TrackingScreen> {
+  late final TextEditingController _controller;
+  Shipment? _shipment;
+  String? _error;
+  bool _isLoading = false;
 
   @override
   void initState() {
     super.initState();
-    _controller = TextEditingController(text: widget.initialTrackingNumber ?? 'JB-8829-US');
+    _controller = TextEditingController(text: widget.initialTrackingNumber ?? '');
+    if (widget.initialTrackingNumber != null) _track();
+  }
+
+  Future<void> _track() async {
+    if (_controller.text.trim().isEmpty) return;
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
+    try {
+      final shipment = await ref.read(logisticsApiProvider).track(_controller.text);
+      if (mounted) setState(() => _shipment = shipment);
+    } catch (error) {
+      if (mounted) setState(() => _error = error.toString());
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    final logs = _shipment?.trackingLogs ?? const <TrackingLog>[];
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Live Tracking'),
-      ),
+      appBar: AppBar(title: const Text('Live Tracking')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -32,39 +60,54 @@ class _TrackingScreenState extends State<TrackingScreen> {
             TextField(
               controller: _controller,
               decoration: InputDecoration(
-                hintText: 'Enter tracking number (e.g. JB-8829-US)',
+                hintText: 'Enter tracking number',
                 suffixIcon: IconButton(
                   icon: const Icon(Icons.search_rounded, color: AppColors.primaryBlue),
-                  onPressed: () {},
+                  onPressed: _isLoading ? null : _track,
                 ),
               ),
+              onSubmitted: (_) => _track(),
             ),
+            if (_isLoading) const LinearProgressIndicator(),
+            if (_error != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: Text(_error!, style: const TextStyle(color: Colors.red)),
+              ),
             const SizedBox(height: 16),
-
-            // Live Map Mock
             Container(
               height: 160,
               decoration: BoxDecoration(
                 color: AppColors.navyCommand,
                 borderRadius: BorderRadius.circular(20),
               ),
-              child: const Center(
+              child: Center(
                 child: Text(
-                  'Google Maps / Mapbox Live Route\nAtlanta Hub ➔ Augusta Destination',
+                  _shipment == null
+                      ? 'Enter a tracking number to view the live route'
+                      : '${_shipment!.senderCity} -> ${_shipment!.recipientCity}',
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                  style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
                 ),
               ),
             ),
             const SizedBox(height: 20),
-
-            // Vertical Milestone Timeline
-            const Text('TRACKING TIMELINE', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: AppColors.textSecondary)),
+            Text(
+              _shipment == null
+                  ? 'TRACKING TIMELINE'
+                  : 'STATUS: ${_shipment!.currentStatus.name.replaceAll('_', ' ').toUpperCase()}',
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: AppColors.textSecondary),
+            ),
             const SizedBox(height: 12),
-            _buildTimelineTile('Out for Delivery', 'Augusta Courier Dispatch', '09:45 AM', true),
-            _buildTimelineTile('In Transit', 'Macon Regional Sort Facility', '05:12 AM', false),
-            _buildTimelineTile('Picked Up', 'JB Piedmont Storefront Linehaul', 'Yesterday', false),
-            _buildTimelineTile('Order Placed', 'Barcode printed at counter', 'Yesterday', false),
+            if (logs.isEmpty)
+              _buildTimelineTile('No tracking events yet', 'Shipment history will appear here.', '', true)
+            else
+              ...logs.map((log) => _buildTimelineTile(
+                    log.title,
+                    log.description,
+                    log.timestamp,
+                    log.status == _shipment!.currentStatus,
+                  )),
           ],
         ),
       ),
@@ -92,7 +135,7 @@ class _TrackingScreenState extends State<TrackingScreen> {
               ],
             ),
           ),
-          Text(time, style: const TextStyle(color: AppColors.textMuted, fontSize: 11, fontFamily: 'monospace')),
+          Text(time, style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
         ],
       ),
     );

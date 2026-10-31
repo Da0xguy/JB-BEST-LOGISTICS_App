@@ -56,8 +56,11 @@ The application dynamically adjusts navigation, bottom navigation bars, and avai
 # Get dependencies
 flutter pub get
 
-# Run on connected device or emulator
+# Run against the deployed Render API
 flutter run
+
+# Override the API for a local backend
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:4000/api
 
 # Build Android APK
 flutter build apk --release
@@ -65,3 +68,7 @@ flutter build apk --release
 # Build Android App Bundle (for Google Play Console)
 flutter build appbundle --release
 ```
+
+The mobile app defaults to the deployed API at
+`https://jb-best-logistics.onrender.com/api`. The Android emulator only needs
+`10.0.2.2` when using a backend running on the development computer.

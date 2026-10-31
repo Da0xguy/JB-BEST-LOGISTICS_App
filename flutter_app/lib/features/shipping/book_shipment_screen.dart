@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../app/theme/app_colors.dart';
 
 class BookShipmentScreen extends StatefulWidget {
   const BookShipmentScreen({super.key});
@@ -28,8 +27,8 @@ class _BookShipmentScreenState extends State<BookShipmentScreen> {
         steps: [
           Step(
             title: const Text('Pickup Details'),
-            content: Column(
-              children: const [
+            content: const Column(
+              children: [
                 TextField(decoration: InputDecoration(labelText: 'Sender Name')),
                 SizedBox(height: 8),
                 TextField(decoration: InputDecoration(labelText: 'Address')),
@@ -39,8 +38,8 @@ class _BookShipmentScreenState extends State<BookShipmentScreen> {
           ),
           Step(
             title: const Text('Destination'),
-            content: Column(
-              children: const [
+            content: const Column(
+              children: [
                 TextField(decoration: InputDecoration(labelText: 'Recipient Name')),
                 SizedBox(height: 8),
                 TextField(decoration: InputDecoration(labelText: 'Destination City & State')),
@@ -50,8 +49,8 @@ class _BookShipmentScreenState extends State<BookShipmentScreen> {
           ),
           Step(
             title: const Text('Package Details'),
-            content: Column(
-              children: const [
+            content: const Column(
+              children: [
                 TextField(decoration: InputDecoration(labelText: 'Weight (lbs)')),
                 SizedBox(height: 8),
                 TextField(decoration: InputDecoration(labelText: 'Dimensions (L x W x H)')),

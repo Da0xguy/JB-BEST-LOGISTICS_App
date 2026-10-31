@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/theme/app_colors.dart';
 import 'home/customer_home_screen.dart';
 import '../shipping/book_shipment_screen.dart';
@@ -66,27 +65,37 @@ class _CustomerScaffoldState extends State<CustomerScaffold> {
       bottomNavigationBar: BottomAppBar(
         shape: const CircularNotchedRectangle(),
         notchMargin: 8,
-        color: Theme.of(context).brightness == Brightness.dark
-            ? AppColors.navyCard
-            : AppColors.surfaceWhite,
+        color: AppColors.surfaceWhite,
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
             IconButton(
-              icon: Icon(Icons.home_filled, color: _currentIndex == 0 ? AppColors.primaryBlue : AppColors.textSecondary),
+              icon: Icon(Icons.home_filled,
+                  color: _currentIndex == 0
+                      ? AppColors.brandRed
+                      : AppColors.textSecondary),
               onPressed: () => setState(() => _currentIndex = 0),
             ),
             IconButton(
-              icon: Icon(Icons.search_rounded, color: _currentIndex == 1 ? AppColors.primaryBlue : AppColors.textSecondary),
+              icon: Icon(Icons.search_rounded,
+                  color: _currentIndex == 1
+                      ? AppColors.brandRed
+                      : AppColors.textSecondary),
               onPressed: () => setState(() => _currentIndex = 1),
             ),
             const SizedBox(width: 48), // Spacer for FloatingActionButton
             IconButton(
-              icon: Icon(Icons.mail_outline_rounded, color: _currentIndex == 2 ? AppColors.primaryBlue : AppColors.textSecondary),
+              icon: Icon(Icons.mail_outline_rounded,
+                  color: _currentIndex == 2
+                      ? AppColors.brandRed
+                      : AppColors.textSecondary),
               onPressed: () => setState(() => _currentIndex = 2),
             ),
             IconButton(
-              icon: Icon(Icons.person_outline_rounded, color: _currentIndex == 3 ? AppColors.primaryBlue : AppColors.textSecondary),
+              icon: Icon(Icons.person_outline_rounded,
+                  color: _currentIndex == 3
+                      ? AppColors.brandRed
+                      : AppColors.textSecondary),
               onPressed: () => setState(() => _currentIndex = 3),
             ),
           ],
