@@ -20,7 +20,8 @@ final routerProvider = Provider<GoRouter>((ref) {
     initialLocation: '/customer/home',
     redirect: (context, state) {
       final isLoggedIn = authState.user != null;
-      final isLoggingIn = state.uri.path == '/login';
+      final isLoggingIn =
+          state.uri.path == '/login' || state.uri.path == '/create-account';
 
       if (!isLoggedIn && !isLoggingIn) return '/login';
       if (isLoggedIn && isLoggingIn) {

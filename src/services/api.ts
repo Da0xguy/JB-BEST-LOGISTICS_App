@@ -1,5 +1,5 @@
 const API_BASE_URL = (
-  import.meta.env.VITE_API_URL || 'https://jb-best-logistics.onrender.com'
+  import.meta.env.VITE_API_URL || 'https://jb-best-logistics-r769.onrender.com'
 ).replace(/\/$/, '');
 
 export interface ApiUser {

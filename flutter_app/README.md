@@ -59,7 +59,7 @@ flutter pub get
 # Run against the deployed Render API
 flutter run
 
-# Override the API for a local backend
+# Override the API for a local backend on an Android emulator
 flutter run --dart-define=API_BASE_URL=http://10.0.2.2:4000/api
 
 # Build Android APK
@@ -70,5 +70,14 @@ flutter build appbundle --release
 ```
 
 The mobile app defaults to the deployed API at
-`https://jb-best-logistics.onrender.com/api`. The Android emulator only needs
-`10.0.2.2` when using a backend running on the development computer.
+`https://jb-best-logistics-r769.onrender.com/api`. Use `10.0.2.2` only when
+running a backend on the development computer.
+
+The current debug build uses simulation mode by default so the mobile UI can be
+tested while accounts are being configured on Render. Enter any non-empty
+email and password to open the customer dashboard. Disable it for real API
+authentication with:
+
+```bash
+flutter run --dart-define=DEMO_MODE=false
+```

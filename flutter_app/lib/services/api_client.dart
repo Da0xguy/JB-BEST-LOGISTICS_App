@@ -4,7 +4,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 const apiBaseUrl = String.fromEnvironment(
   'API_BASE_URL',
-  defaultValue: 'https://jb-best-logistics.onrender.com/api',
+  defaultValue: 'https://jb-best-logistics-r769.onrender.com/api',
 );
 
 final apiClientProvider = Provider<ApiClient>((ref) {

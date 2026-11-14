@@ -4,6 +4,7 @@ import 'home/customer_home_screen.dart';
 import '../shipping/book_shipment_screen.dart';
 import '../tracking/tracking_screen.dart';
 import '../mailbox/mailbox_screen.dart';
+import 'services/appointments_screen.dart';
 
 class CustomerScaffold extends StatefulWidget {
   final String initialTab;
@@ -46,10 +47,11 @@ class _CustomerScaffoldState extends State<CustomerScaffold> {
           CustomerHomeScreen(),
           TrackingScreen(),
           MailboxScreen(),
-          Center(child: Text('Account & Settings')),
+          AppointmentsScreen(),
         ],
       ),
       floatingActionButton: FloatingActionButton(
+        heroTag: 'customer-shell-create-shipment',
         backgroundColor: AppColors.primaryBlue,
         foregroundColor: Colors.white,
         elevation: 4,

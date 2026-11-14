@@ -105,6 +105,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     style:
                         TextStyle(color: AppColors.textSecondary, fontSize: 14),
                   ),
+                  if (demoMode)
+                    const Padding(
+                      padding: EdgeInsets.only(top: 8),
+                      child: Text(
+                        'Simulation mode: any non-empty email and password will sign in.',
+                        style: TextStyle(
+                          color: AppColors.primaryBlue,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
                   const SizedBox(height: 36),
                   TextField(
                     controller: _emailController,

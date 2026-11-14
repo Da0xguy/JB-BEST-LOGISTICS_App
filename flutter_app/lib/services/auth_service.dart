@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/user.dart';
 import 'api_client.dart';
 
+const demoMode = bool.fromEnvironment('DEMO_MODE', defaultValue: true);
+
 class AuthState {
   final User? user;
   final bool isLoading;
@@ -24,6 +26,17 @@ class AuthNotifier extends StateNotifier<AuthState> {
   Future<void> login(String email, String password) async {
     state = state.copyWith(isLoading: true);
     try {
+      if (demoMode) {
+        state = AuthState(
+          user: User(
+            uid: 'demo-customer',
+            email: email.trim(),
+            displayName: 'Demo Customer',
+            role: UserRole.customer,
+          ),
+        );
+        return;
+      }
       final response = await _client.request(
         'POST',
         '/auth/login',
