@@ -1,0 +1,8 @@
+# Used by `flutter run -d chrome` only. The live API accepts browser requests
+# from the website's address, so local runs reach it through this proxy.
+server:
+  host: localhost
+  port: 8125
+  proxy:
+    - target: "https://jb-best-logistics-r769.onrender.com/"
+      prefix: "/api/"

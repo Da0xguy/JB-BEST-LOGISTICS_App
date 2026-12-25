@@ -12,13 +12,21 @@ import {
   Mail,
   CheckCircle2,
   Sparkles,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 import { UserRole } from '../../types/logistics';
+import { api } from '../../services/api';
 
 export const LoginPage: React.FC = () => {
-  const { loginAs } = useApp();
-  const [email, setEmail] = useState('ayobamioketona@gmail.com');
-  const [password, setPassword] = useState('••••••••');
+  const { login, authError, isAuthLoading } = useApp();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [name, setName] = useState('');
+  const [verificationCode, setVerificationCode] = useState('');
+  const [mode, setMode] = useState<'login' | 'register' | 'verify'>('login');
+  const [formMessage, setFormMessage] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
   const [selectedRole, setSelectedRole] = useState<UserRole>('customer');
 
   const dashboards = [
@@ -70,11 +78,40 @@ export const LoginPage: React.FC = () => {
 
   const handleCustomSignIn = (e: React.FormEvent) => {
     e.preventDefault();
-    loginAs(selectedRole);
+    setFormMessage(null);
+    void login(email, password).catch(() => undefined);
+  };
+
+  const handleRegister = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setFormMessage(null);
+    try {
+      const result = await api.register(email, name, password);
+      setFormMessage(result.message);
+      setMode('verify');
+    } catch (error) {
+      setFormMessage(error instanceof Error ? error.message : 'Unable to create account');
+    }
+  };
+
+  const handleVerify = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setFormMessage(null);
+    try {
+      await api.verifyRegistration(email, verificationCode);
+      window.location.reload();
+    } catch (error) {
+      setFormMessage(error instanceof Error ? error.message : 'Unable to verify account');
+    }
   };
 
   return (
-    <div className="w-full min-h-full bg-white text-slate-800 p-5 flex flex-col justify-between overflow-y-auto no-scrollbar">
+    <div
+      className="relative w-full min-h-full bg-cover bg-center text-slate-800 p-5 flex flex-col justify-between overflow-y-auto no-scrollbar"
+      style={{ backgroundImage: "url('/assets/login-warehouse.jpg')" }}
+    >
+      <div className="absolute inset-0 bg-white/45" aria-hidden="true" />
+      <div className="relative z-10 flex min-h-full flex-col justify-between">
       {/* Brand Header */}
       <div className="pt-2 text-center">
         <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-tr from-sky-500 to-blue-600 text-white shadow-lg shadow-sky-500/30 mb-3">
@@ -104,7 +141,7 @@ export const LoginPage: React.FC = () => {
           return (
             <div
               key={dash.role}
-              onClick={() => loginAs(dash.role)}
+              onClick={() => setSelectedRole(dash.role)}
               className={`p-3.5 rounded-2xl border transition-all cursor-pointer hover:shadow-md bg-white hover:border-sky-400 active:scale-[0.99] ${
                 dash.borderColor
               }`}
@@ -142,8 +179,31 @@ export const LoginPage: React.FC = () => {
           <span>Manual Account Sign In</span>
           <span className="text-[10px] text-slate-400 font-normal">All Roles Supported</span>
         </div>
+        {authError && (
+          <p className="mb-2.5 rounded-lg border border-red-200 bg-red-50 px-2.5 py-2 text-[11px] font-semibold text-red-600" role="alert">
+            {authError}
+          </p>
+        )}
 
-        <form onSubmit={handleCustomSignIn} className="space-y-2.5 text-xs">
+        <form
+          onSubmit={
+            mode === 'login'
+              ? handleCustomSignIn
+              : mode === 'register'
+                ? handleRegister
+                : handleVerify
+          }
+          className="space-y-2.5 text-xs"
+        >
+          {mode === 'register' && (
+            <input
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Full name"
+              className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-900 text-xs focus:border-sky-500 focus:outline-none"
+            />
+          )}
           <div>
             <div className="relative">
               <input
@@ -157,21 +217,49 @@ export const LoginPage: React.FC = () => {
             </div>
           </div>
 
-          <div>
+          {mode !== 'verify' && <div>
             <div className="relative">
               <input
-                type="password"
+                type={showPassword ? 'text' : 'password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Password"
-                className="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-900 text-xs focus:border-sky-500 focus:outline-none"
+                className="w-full pl-8 pr-9 py-2 rounded-xl border border-slate-200 bg-white text-slate-900 text-xs focus:border-sky-500 focus:outline-none"
               />
               <Lock className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
+              <button
+                type="button"
+                onClick={() => setShowPassword((visible) => !visible)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                className="absolute right-2 top-1.5 p-1 text-slate-400 hover:text-sky-600"
+              >
+                {showPassword ? (
+                  <EyeOff className="w-4 h-4" />
+                ) : (
+                  <Eye className="w-4 h-4" />
+                )}
+              </button>
             </div>
-          </div>
+          </div>}
+          {mode === 'verify' && (
+            <input
+              type="text"
+              inputMode="numeric"
+              value={verificationCode}
+              onChange={(e) => setVerificationCode(e.target.value)}
+              placeholder="6-digit verification code"
+              maxLength={6}
+              className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-900 text-xs focus:border-sky-500 focus:outline-none"
+            />
+          )}
+          {formMessage && (
+            <p className="rounded-lg border border-sky-200 bg-sky-50 px-2.5 py-2 text-[11px] font-semibold text-sky-700">
+              {formMessage}
+            </p>
+          )}
 
           <div className="flex items-center justify-between pt-1">
-            <select
+            {mode === 'login' && <select
               value={selectedRole}
               onChange={(e) => setSelectedRole(e.target.value as UserRole)}
               className="py-1 px-2 rounded-lg border border-slate-200 bg-white text-[11px] font-semibold text-slate-700"
@@ -180,23 +268,35 @@ export const LoginPage: React.FC = () => {
               <option value="staff">Staff Terminal</option>
               <option value="rider">Rider Console</option>
               <option value="admin">Store Admin</option>
-            </select>
+            </select>}
 
             <button
               type="submit"
-              className="py-1.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs shadow-sm shadow-sky-600/30 transition flex items-center gap-1"
+              disabled={isAuthLoading}
+              className="py-1.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-500 disabled:opacity-60 text-white font-bold text-xs shadow-sm shadow-sky-600/30 transition flex items-center gap-1"
             >
-              <span>Sign In</span>
+              <span>{mode === 'login' ? 'Sign In' : mode === 'register' ? 'Create Account' : 'Verify Account'}</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
         </form>
+        <button
+          type="button"
+          onClick={() => {
+            setMode(mode === 'login' ? 'register' : 'login');
+            setFormMessage(null);
+          }}
+          className="mt-2 text-[11px] font-bold text-sky-600 hover:text-sky-700"
+        >
+          {mode === 'login' ? 'Create a new customer account' : 'Back to sign in'}
+        </button>
       </div>
 
-      {/* Footer Info */}
-      <div className="text-center text-[10px] text-slate-400 pt-2 border-t border-slate-100">
-        <div>2450 Piedmont Rd NE, Atlanta, GA 30324</div>
-        <div className="text-sky-600 font-semibold mt-0.5">Daily 5:30 PM Carrier Linehaul Cutoff</div>
+        {/* Footer Info */}
+        <div className="text-center text-[10px] text-slate-400 pt-2 border-t border-slate-100">
+          <div>2450 Piedmont Rd NE, Atlanta, GA 30324</div>
+          <div className="text-sky-600 font-semibold mt-0.5">Daily 5:30 PM Carrier Linehaul Cutoff</div>
+        </div>
       </div>
     </div>
   );
