@@ -1,83 +1,69 @@
-# JB & BEST LOGISTICS - Flutter Mobile Companion Application
+# JB & Best Logistics app
 
-Official production-quality Flutter mobile companion application for **JB & BEST LOGISTICS LLC** (Atlanta, GA / Multi-Carrier Logistics Platform).
+Flutter app for Android and iOS. It uses the same API, accounts and rules as
+[jb-bestlogistics.com](https://www.jb-bestlogistics.com/).
 
----
+## What it does
 
-## 📱 Supported Platforms & Architecture
-- **Framework**: Flutter 3.19+ (Dart 3.3+)
-- **Architecture**: Feature-first Clean Architecture with Riverpod 2.5+
-- **Navigation**: `go_router` with declarative role-based routing guards
-- **Networking**: `dio` with Auth Interceptors and offline fallbacks
-- **Hardware**: `mobile_scanner` (Camera QR), `google_maps_flutter`, `geolocator`
-- **Security**: `flutter_secure_storage` for encrypted JWT session tokens
+| Who | What they can do |
+| --- | --- |
+| Guest | Track a package, schedule a Georgia pickup, book a store visit |
+| Customer | All of that, plus shipments, appointments, mailbox, payment status, profile and notifications |
+| Rider | Go online, answer pickup offers, move jobs from pickup to delivery |
+| Warehouse | Find shipments, receive and dispatch by QR code, see visits, assign mailboxes |
+| Admin | Overview, dispatch, shipments, team accounts |
 
----
+The role comes from the account that signs in.
 
-## 🏛️ Role-Based Access Control (RBAC)
-The application dynamically adjusts navigation, bottom navigation bars, and available operations according to the authenticated user role:
-1. **CUSTOMER**:
-   - Dashboard with Active Shipments & Recent Activity
-   - 6-step Shipment Booking Wizard with multi-carrier rate comparison (FedEx, UPS, USPS, JB Freight)
-   - Real-time GPS Tracking with vertical milestones and map route
-   - Private Mailbox Center (lease status, occupancy, held package intake, digital pickup pass)
-   - In-store Appointment scheduler (Notary, Fingerprinting, Packing) respecting the **5:30 PM Linehaul Cutoff**
-   - Invoicing and Paystack/Card payments
+## Run it
 
-2. **RIDER / DRIVER**:
-   - Online/Offline status switch
-   - Daily KPI card: active jobs, completed jobs, earnings
-   - Strictly enforced Job State Machine:
-     `assigned` ➔ `accepted` ➔ `arrived_at_pickup` ➔ `picked_up` ➔ `in_transit` ➔ `arrived` ➔ `delivered`
-   - Turn-by-turn map view, customer phone action, and QR pickup/delivery scanner
-
-3. **STAFF OPERATIONS**:
-   - Counter Package Intake with instant weight/dimension pricing and barcode generation
-   - Evening Carrier Linehaul Cutoff monitor (UPS 5:30 PM, FedEx 5:45 PM, USPS 5:00 PM)
-   - Milestone Scanner for package intake, staging, and driver dispatch
-   - In-store pickup fulfillment with verified customer QR check-in
-
-4. **STORE MANAGEMENT / ADMIN**:
-   - High-level Store Management Executive Dashboard
-   - Financial KPIs: Total Billed Volume (Settled vs Due), Parcels Processed, Mailbox Occupancy (67%), Doorstep Dispatches
-   - Carrier Volume Distribution Analytics (UPS 44%, FedEx 36%, USPS 15%, JB Freight 5%)
-   - Billing & Invoice balance collection
-
----
-
-## 🚀 Running on Android
-
-### Prerequisites
-1. Install Flutter SDK (`flutter doctor`).
-2. Android Studio with Android SDK 34+.
-
-### Build & Run
 ```bash
-# Get dependencies
 flutter pub get
 
-# Run against the deployed Render API
+# Live API. Bookings made here are real.
 flutter run
 
-# Override the API for a local backend on an Android emulator
+# Sample data, no network. Any email and password signs in;
+# rider@, staff@ and admin@ open the team workspaces.
+flutter run --dart-define=DEMO_MODE=true
+
+# A server on this computer, from an Android emulator
 flutter run --dart-define=API_BASE_URL=http://10.0.2.2:4000/api
-
-# Build Android APK
-flutter build apk --release
-
-# Build Android App Bundle (for Google Play Console)
-flutter build appbundle --release
 ```
 
-The mobile app defaults to the deployed API at
-`https://jb-best-logistics-r769.onrender.com/api`. Use `10.0.2.2` only when
-running a backend on the development computer.
-
-The current debug build uses simulation mode by default so the mobile UI can be
-tested while accounts are being configured on Render. Enter any non-empty
-email and password to open the customer dashboard. Disable it for real API
-authentication with:
+To use real accounts in Chrome, go through the proxy in `web_dev_config.yaml`
+(the live API only accepts browser requests from the website's address):
 
 ```bash
-flutter run --dart-define=DEMO_MODE=false
+flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:8125/api
 ```
+
+Sign-up and password reset codes are emailed by the server through Resend. Its
+key lives in the Render service's environment and must never go in this app.
+
+## Check it
+
+```bash
+flutter analyze
+flutter test
+```
+
+`test/app_test.dart` runs the main flows and opens every screen on a small
+phone, with large text and on a tablet.
+
+## Where things are
+
+- `lib/core` – store details, pickup hours, prices, services. Keep these in
+  step with the website.
+- `lib/services` – API client, sign-in, demo server
+- `lib/widgets` – shared UI
+- `lib/features` – one folder per area
+
+## Before a store release
+
+- Replace the placeholder application ID `com.example.jb_best_logistics_mobile`
+  in `android/app/build.gradle*` and the iOS bundle ID. It can't change after
+  the first release.
+- Add a release signing key. Release builds are currently signed with the debug
+  key.
+- iOS builds need a Mac with Xcode.

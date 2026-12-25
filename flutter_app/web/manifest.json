@@ -1,11 +1,11 @@
 {
-    "name": "jb_best_logistics_mobile",
-    "short_name": "jb_best_logistics_mobile",
+    "name": "JB & Best Logistics",
+    "short_name": "JB & Best",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#0B234A",
+    "theme_color": "#0B234A",
+    "description": "Schedule pickups, track packages and book in-store services.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

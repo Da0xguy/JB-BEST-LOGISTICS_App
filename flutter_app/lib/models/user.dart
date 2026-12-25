@@ -1,68 +1,37 @@
-enum UserRole {
-  customer,
-  rider,
-  staff,
-  admin,
-}
+enum UserRole { customer, rider, staff, admin }
 
 class User {
-  final String uid;
-  final String email;
-  final String displayName;
-  final String? phoneNumber;
-  final UserRole role;
-  final String? mailboxNumber;
-  final String? branchId;
-  final String? avatarUrl;
-
   const User({
-    required this.uid,
+    required this.id,
     required this.email,
-    required this.displayName,
-    this.phoneNumber,
+    required this.name,
     required this.role,
-    this.mailboxNumber,
-    this.branchId,
-    this.avatarUrl,
+    this.phone,
+    this.mustChangePassword = false,
   });
 
-  factory User.fromJson(Map<String, dynamic> json) {
-    return User(
-      uid: json['uid'] ?? json['id'] ?? '',
-      email: json['email'] ?? '',
-      displayName: json['displayName'] ?? json['name'] ?? '',
-      phoneNumber: json['phoneNumber'] ?? json['phone'],
-      role: _parseRole(json['role']),
-      mailboxNumber: json['mailboxNumber'],
-      branchId: json['branchId'],
-      avatarUrl: json['avatarUrl'] ?? json['photoURL'],
-    );
-  }
+  final String id;
+  final String email;
+  final String name;
+  final String? phone;
+  final UserRole role;
+  final bool mustChangePassword;
 
-  static UserRole _parseRole(dynamic value) {
-    switch (value) {
-      case 'rider':
-        return UserRole.rider;
-      case 'warehouse':
-      case 'warehouse_staff':
-        return UserRole.staff;
-      case 'admin':
-        return UserRole.admin;
-      default:
-        return UserRole.customer;
-    }
-  }
+  String get firstName => name.trim().split(RegExp(r'\s+')).first;
 
-  Map<String, dynamic> toJson() {
-    return {
-      'uid': uid,
-      'email': email,
-      'displayName': displayName,
-      'phoneNumber': phoneNumber,
-      'role': role.name,
-      'mailboxNumber': mailboxNumber,
-      'branchId': branchId,
-      'avatarUrl': avatarUrl,
-    };
-  }
+  factory User.fromJson(Map<String, dynamic> json) => User(
+        id: '${json['id'] ?? ''}',
+        email: '${json['email'] ?? ''}',
+        name: '${json['name'] ?? ''}',
+        phone: json['phone'] as String?,
+        role: roleFrom(json['role']),
+        mustChangePassword: json['mustChangePassword'] == true,
+      );
+
+  static UserRole roleFrom(Object? value) => switch (value) {
+        'rider' => UserRole.rider,
+        'warehouse' || 'warehouse_staff' => UserRole.staff,
+        'admin' => UserRole.admin,
+        _ => UserRole.customer,
+      };
 }

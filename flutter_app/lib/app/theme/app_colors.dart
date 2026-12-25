@@ -1,45 +1,31 @@
 import 'package:flutter/material.dart';
 
-class AppColors {
-  static const Color navyCommand = Color(0xFF0B2A5B);
-  static const Color navyCard = Color(0xFFF4F7FC);
-  static const Color navyBorder = Color(0xFFD7E2F2);
+/// Palette taken from the website: the logo's navy and red on cool neutrals.
+abstract final class AppColors {
+  static const navyDeep = Color(0xFF051127);
+  static const navy = Color(0xFF0B234A);
+  static const navy600 = Color(0xFF17396C);
+  static const navy500 = Color(0xFF3D679D);
+  static const navy300 = Color(0xFF97B3D6);
+  static const navy200 = Color(0xFFC3D3E9);
+  static const navy100 = Color(0xFFE0E9F5);
+  static const navy50 = Color(0xFFF1F5FB);
 
-  static const Color primarySkyBlue = Color(0xFF0284C7);
-  static const Color primarySkyBlueLight = Color(0xFFE0F2FE);
-  static const Color primaryBlue = Color(0xFF0B4EA2);
-  static const Color primaryBlueLight = Color(0xFFE8F1FF);
-  static const Color brandRed = Color(0xFFD71920);
-  static const Color brandRedLight = Color(0xFFFFECEC);
+  static const red = Color(0xFFC10007);
+  static const redDark = Color(0xFF9F0712);
+  static const coral = Color(0xFFFF6467);
+  static const red50 = Color(0xFFFEF2F2);
 
-  static const Color lightBackground = Color(0xFFFFFFFF);
-  static const Color surfaceWhite = Color(0xFFFFFFFF);
-  static const Color cardBackground = Color(0xFFFFFFFF);
-  static const Color borderLight = Color(0xFFE2E8F0);
+  static const canvas = Color(0xFFF6F8FC);
+  static const surface = Colors.white;
+  static const line = Color(0xFFE1E8F2);
 
-  // Functional Status Colors
-  static const Color successGreen = Color(0xFF16A34A);
-  static const Color successGreenLight = Color(0xFFDCFCE7);
+  static const text = Color(0xFF0B1B36);
+  static const textSoft = Color(0xFF4A5A75);
+  static const textFaint = Color(0xFF66758F);
 
-  static const Color warningOrange = Color(0xFFF59E0B);
-  static const Color warningOrangeLight = Color(0xFFFEF3C7);
-
-  static const Color mailboxPurple = Color(0xFF0B4EA2);
-  static const Color mailboxPurpleLight = Color(0xFFE8F1FF);
-
-  static const Color errorRed = Color(0xFFDC2626);
-  static const Color errorRedLight = Color(0xFFFEE2E2);
-
-  // Typography Colors
-  static const Color textPrimary = Color(0xFF0F172A);
-  static const Color textSecondary = Color(0xFF64748B);
-  static const Color textMuted = Color(0xFF94A3B8);
-  static const Color textWhite = Color(0xFFF8FAFC);
-
-  // Carrier Colors
-  static const Color upsBrown = Color(0xFF351C15);
-  static const Color upsGold = Color(0xFFFFB500);
-  static const Color fedexPurple = Color(0xFF4D148C);
-  static const Color fedexOrange = Color(0xFFFF6600);
-  static const Color uspsBlue = Color(0xFF004B87);
+  static const green = Color(0xFF047857);
+  static const green50 = Color(0xFFE8F8F1);
+  static const amber = Color(0xFF9A5B00);
+  static const amber50 = Color(0xFFFFF6E0);
 }

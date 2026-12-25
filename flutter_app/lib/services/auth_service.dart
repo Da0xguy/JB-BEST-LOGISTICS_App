@@ -1,68 +1,113 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../models/shipment.dart';
 import '../models/user.dart';
 import 'api_client.dart';
 
-const demoMode = bool.fromEnvironment('DEMO_MODE', defaultValue: true);
-
 class AuthState {
+  const AuthState({this.user, this.isRestoring = false});
+
   final User? user;
-  final bool isLoading;
 
-  const AuthState({this.user, this.isLoading = false});
+  /// True while a saved session is being checked at launch.
+  final bool isRestoring;
 
-  AuthState copyWith({Object? user = _unset, bool? isLoading}) {
-    return AuthState(
-      user: identical(user, _unset) ? this.user : user as User?,
-      isLoading: isLoading ?? this.isLoading,
-    );
-  }
+  bool get isCustomer => user?.role == UserRole.customer;
 }
 
 class AuthNotifier extends StateNotifier<AuthState> {
-  AuthNotifier(this._client) : super(const AuthState());
+  AuthNotifier(this._client) : super(const AuthState(isRestoring: true)) {
+    _client.onSessionExpired = _expire;
+    _restore();
+  }
 
   final ApiClient _client;
 
-  Future<void> login(String email, String password) async {
-    state = state.copyWith(isLoading: true);
+  Future<void> _restore() async {
+    final token = await _client.readToken();
+    if (token == null) {
+      if (mounted && state.isRestoring) state = const AuthState();
+      return;
+    }
+    // Open straight away with the saved account. The server can take a minute
+    // to wake up, and still checks the token on every request.
+    final saved = await _client.readUser();
+    if (saved != null && mounted && state.isRestoring) {
+      state = AuthState(user: User.fromJson(saved));
+    }
     try {
-      if (demoMode) {
-        state = AuthState(
-          user: User(
-            uid: 'demo-customer',
-            email: email.trim(),
-            displayName: 'Demo Customer',
-            role: UserRole.customer,
-          ),
-        );
-        return;
-      }
-      final response = await _client.request(
-        'POST',
-        '/auth/login',
-        data: {'email': email.trim(), 'password': password},
-      );
-      final body = response.data as Map<String, dynamic>;
-      await _client.setToken(body['token'] as String);
-      state =
-          AuthState(user: User.fromJson(body['user'] as Map<String, dynamic>));
-    } finally {
-      if (state.isLoading) state = state.copyWith(isLoading: false);
+      final json = asJson((await _client.get('/auth/me'))['user']);
+      // Ignore the answer if they signed out or switched account meanwhile.
+      if (!mounted || await _client.readToken() != token) return;
+      await _client.saveUser(json);
+      if (mounted) state = AuthState(user: User.fromJson(json));
+    } catch (_) {
+      // Offline: keep the saved account. A rejected token was cleared already.
+      if (mounted && state.isRestoring) state = const AuthState();
     }
   }
 
-  void setAuthenticatedUser(User user) {
+  void _expire() {
+    _client.setToken(null);
+    if (mounted) state = const AuthState();
+  }
+
+  Future<User> _signIn(Json body) async {
+    await _client.setToken(body['token'] as String);
+    final json = asJson(body['user']);
+    await _client.saveUser(json);
+    final user = User.fromJson(json);
     state = AuthState(user: user);
+    return user;
+  }
+
+  Future<User> login(String email, String password) async => _signIn(
+        await _client.post(
+          '/auth/login',
+          {'email': email.trim(), 'password': password},
+          auth: false,
+        ),
+      );
+
+  Future<void> register(String name, String email, String password) =>
+      _client.post(
+        '/auth/register',
+        {'name': name.trim(), 'email': email.trim(), 'password': password},
+        auth: false,
+      );
+
+  Future<User> verify(String email, String code) async => _signIn(
+        await _client.post(
+          '/auth/register/verify',
+          {'email': email.trim(), 'code': code.trim()},
+          auth: false,
+        ),
+      );
+
+  Future<void> requestReset(String email) => _client
+      .post('/auth/forgot-password', {'email': email.trim()}, auth: false);
+
+  Future<void> resetPassword(String email, String code, String password) =>
+      _client.post(
+        '/auth/reset-password',
+        {'email': email.trim(), 'code': code.trim(), 'password': password},
+        auth: false,
+      );
+
+  Future<void> changePassword(String password) async {
+    final body =
+        await _client.post('/auth/change-password', {'newPassword': password});
+    final json = asJson(body['user']);
+    await _client.saveUser(json);
+    state = AuthState(user: User.fromJson(json));
   }
 
   Future<void> logout() async {
-    await _client.clearToken();
-    state = const AuthState(user: null);
+    await _client.setToken(null);
+    state = const AuthState();
   }
 }
 
-final authProvider = StateNotifierProvider<AuthNotifier, AuthState>((ref) {
-  return AuthNotifier(ref.watch(apiClientProvider));
-});
-
-const _unset = Object();
+final authProvider = StateNotifierProvider<AuthNotifier, AuthState>(
+  (ref) => AuthNotifier(ref.watch(apiClientProvider)),
+);
